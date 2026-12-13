@@ -28,6 +28,7 @@ import android.view.OrientationEventListener
 import android.view.ScaleGestureDetector
 import android.view.Surface
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -255,7 +256,7 @@ class MainActivity : AppCompatActivity() {
         b.modeVideo.setOnClickListener { setMode(Mode.VIDEO) }
         b.modePhoto.setOnClickListener { setMode(Mode.PHOTO) }
         b.modeLive.setOnClickListener { setMode(Mode.LIVE) }
-        b.thumb.setOnClickListener { openLast() }
+        findViewById<ImageView>(R.id.thumb).setOnClickListener { openLast() }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -680,7 +681,7 @@ class MainActivity : AppCompatActivity() {
                 tv.setTextColor(if (m == mode) yellow else 0xB3FFFFFF.toInt())
             }
         b.tvLive.visibility = if (mode == Mode.LIVE) View.VISIBLE else View.INVISIBLE
-        b.shutterInner.setBackgroundResource(
+        findViewById<View>(R.id.shutterInner).setBackgroundResource(
             if (mode == Mode.VIDEO) R.drawable.bg_shutter_red else R.drawable.bg_shutter_white
         )
     }
@@ -880,21 +881,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setRecordingUi(on: Boolean) {
-        b.recordTime.visibility = if (on) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.recordTime).visibility = if (on) View.VISIBLE else View.GONE
         b.modeRow.visibility = if (on) View.INVISIBLE else View.VISIBLE
         if (on) {
-            b.shutterInner.setBackgroundResource(R.drawable.bg_shutter_stop)
-            b.shutterInner.animate().scaleX(0.62f).scaleY(0.62f).setDuration(150).start()
+            findViewById<View>(R.id.shutterInner).setBackgroundResource(R.drawable.bg_shutter_stop)
+            findViewById<View>(R.id.shutterInner).animate().scaleX(0.62f).scaleY(0.62f).setDuration(150).start()
         } else {
-            b.recordTime.text = "00:00"
-            b.shutterInner.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
+            findViewById<TextView>(R.id.recordTime).text = "00:00"
+            findViewById<View>(R.id.shutterInner).animate().scaleX(1f).scaleY(1f).setDuration(150).start()
             updateModeUi()
         }
     }
 
     private fun updateRecordTime(nanos: Long) {
         val s = nanos / 1_000_000_000L
-        b.recordTime.text = String.format(Locale.US, "%02d:%02d", s / 60, s % 60)
+        findViewById<TextView>(R.id.recordTime).text = String.format(Locale.US, "%02d:%02d", s / 60, s % 60)
     }
 
     // ------------------------------------------------------------------ thumbnail & galeri
@@ -907,7 +908,7 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 null
             }
-            if (bmp != null) main.post { b.thumb.setImageBitmap(bmp) }
+            if (bmp != null) main.post { findViewById<ImageView>(R.id.thumb).setImageBitmap(bmp) }
         }
     }
 
@@ -937,7 +938,7 @@ class MainActivity : AppCompatActivity() {
                 if (newest != null) setThumb(newest.first)
                 else {
                     lastUri = null
-                    b.thumb.setImageDrawable(null)
+                    findViewById<ImageView>(R.id.thumb).setImageDrawable(null)
                 }
             }
         }
@@ -966,7 +967,7 @@ class MainActivity : AppCompatActivity() {
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
     private fun haptic(type: Int = HapticFeedbackConstants.CONTEXT_CLICK) {
-        b.root.performHapticFeedback(type)
+        window.decorView.performHapticFeedback(type)
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
